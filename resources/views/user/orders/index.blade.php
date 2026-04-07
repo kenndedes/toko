@@ -229,7 +229,7 @@
                                             
                                             <div class="mb-3">
                                                 <small class="text-muted d-block">Status Pembayaran</small>
-                                                @if($order->pembayaran->status === 'pending')
+                                                @if($order->pembayaran->status === 'pending' || ($order->pembayaran->metode_pembayaran === 'cod' && $order->status !== 'completed'))
                                                     <span class="badge bg-warning">Menunggu Verifikasi</span>
                                                 @elseif($order->pembayaran->status === 'confirmed')
                                                     <span class="badge bg-success">Lunas</span>
@@ -253,7 +253,7 @@
                                             </span>
                                         </div>
 
-                                        @if($order->pembayaran && $order->pembayaran->bukti_transfer)
+                                        @if($order->pembayaran && $order->pembayaran->bukti_transfer && $order->pembayaran->metode_pembayaran !== 'cod')
                                             <button type="button" 
                                                     class="btn btn-outline-primary btn-sm w-100 mb-2" 
                                                     data-bs-toggle="modal" 

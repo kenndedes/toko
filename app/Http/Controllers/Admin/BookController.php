@@ -11,10 +11,28 @@ use Illuminate\Support\Str;
 
 class BookController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $books = Buku::with('kategori')->orderBy('created_at', 'desc')->paginate(10);
-        return view('admin.books.index', compact('books'));
+        $query = Buku::with('kategori');
+
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                  ->orWhere('penulis', 'like', "%{$search}%")
+                  ->orWhere('penerbit', 'like', "%{$search}%")
+                  ->orWhere('isbn', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('kategori_id')) {
+            $query->where('kategori_id', $request->kategori_id);
+        }
+
+        $books = $query->orderBy('created_at', 'desc')->paginate(10)->appends($request->query());
+        $categories = Kategori::all();
+        
+        return view('admin.books.index', compact('books', 'categories'));
     }
 
     public function create()
@@ -26,7 +44,7 @@ class BookController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'isbn' => 'nullable|string|max:20',
+            'isbn' => 'required|string|max:20',
             'judul' => 'required|string|max:255',
             'penulis' => 'required|string|max:255',
             'penerbit' => 'required|string|max:255',
@@ -64,7 +82,7 @@ class BookController extends Controller
     public function update(Request $request, Buku $book)
     {
         $validated = $request->validate([
-            'isbn' => 'nullable|string|max:20',
+            'isbn' => 'required|string|max:20',
             'judul' => 'required|string|max:255',
             'penulis' => 'required|string|max:255',
             'penerbit' => 'required|string|max:255',

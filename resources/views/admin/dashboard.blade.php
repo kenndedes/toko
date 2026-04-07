@@ -6,15 +6,15 @@
 <!-- Header -->
 <div class="row mb-4">
     <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-4" style="border-radius: 22px; background: linear-gradient(135deg, rgba(248,245,255,0.95), rgba(255,255,255,0.98)); border: 1px solid rgba(233,213,255,0.9); box-shadow: 0 16px 40px rgba(123,58,237,0.08);">
             <div>
-                <h2 class="mb-1 fw-bold" style="color: #111827;">
+                <h2 class="mb-1 fw-bold" style="color: #111827; letter-spacing: -0.02em;">
                     Dashboard Admin
                 </h2>
                 <p class="mb-0" style="color: #6B7280;">Kelola sistem Bookly dengan efisien</p>
             </div>
             <div>
-                <span class="badge" style="background-color: #E9D5FF; color: #7B3AED; font-size: 0.85rem; padding: 8px 16px;">
+                <span class="badge" style="background: linear-gradient(135deg, #E9D5FF, #F8F5FF); color: #7B3AED; font-size: 0.85rem; padding: 8px 16px;">
                     <i class="bi bi-calendar3"></i> {{ now()->format('d M Y') }}
                 </span>
             </div>
@@ -26,68 +26,68 @@
 <div class="row g-3 g-md-4 mb-4">
     <!-- Total Users -->
     <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-radius: 12px;">
+        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-radius: 12px; border: 1px solid rgba(233,213,255,0.6) !important;">
             <div class="card-body p-4">
                 <div class="d-flex align-items-start justify-content-between mb-3">
                     <div class="rounded d-flex align-items-center justify-content-center" 
-                         style="width: 48px; height: 48px; background-color: #7B3AED;">
+                         style="width: 48px; height: 48px; background-color: #7B3AED; box-shadow: 0 4px 10px rgba(123,58,237,0.2);">
                         <i class="bi bi-people text-white fs-5"></i>
                     </div>
-                    <span class="badge" style="background-color: white; color: #7B3AED; font-size: 0.7rem;">Total</span>
+                    <span class="badge" style="background-color: #E9D5FF; color: #6D28D9; font-size: 0.7rem;">Total</span>
                 </div>
                 <h2 class="mb-1 fw-bold" style="color: #111827;">{{ $totalUsers }}</h2>
-                <p class="mb-0 small" style="color: #6B7280;">Pengguna</p>
+                <p class="mb-0 small fw-semibold" style="color: #6B7280;">Pengguna</p>
             </div>
         </div>
     </div>
 
     <!-- Total Books -->
     <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-radius: 12px;">
+        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-radius: 12px; border: 1px solid rgba(233,213,255,0.6) !important;">
             <div class="card-body p-4">
                 <div class="d-flex align-items-start justify-content-between mb-3">
                     <div class="rounded d-flex align-items-center justify-content-center" 
-                         style="width: 48px; height: 48px; background-color: #10B981;">
+                         style="width: 48px; height: 48px; background-color: #10B981; box-shadow: 0 4px 10px rgba(16,185,129,0.2);">
                         <i class="bi bi-book text-white fs-5"></i>
                     </div>
                     <span class="badge" style="background-color: #D1FAE5; color: #065F46; font-size: 0.7rem;">Aktif</span>
                 </div>
                 <h2 class="mb-1 fw-bold" style="color: #111827;">{{ $totalBooks }}</h2>
-                <p class="mb-0 small" style="color: #6B7280;">Buku</p>
+                <p class="mb-0 small fw-semibold" style="color: #6B7280;">Buku</p>
             </div>
         </div>
     </div>
 
     <!-- Total Orders -->
     <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-radius: 12px;">
+        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-radius: 12px; border: 1px solid rgba(233,213,255,0.6) !important;">
             <div class="card-body p-4">
                 <div class="d-flex align-items-start justify-content-between mb-3">
                     <div class="rounded d-flex align-items-center justify-content-center" 
-                         style="width: 48px; height: 48px; background-color: #3B82F6;">
+                         style="width: 48px; height: 48px; background-color: #3B82F6; box-shadow: 0 4px 10px rgba(59,130,246,0.2);">
                         <i class="bi bi-cart-check text-white fs-5"></i>
                     </div>
                     <span class="badge" style="background-color: #DBEAFE; color: #1E40AF; font-size: 0.7rem;">Semua</span>
                 </div>
                 <h2 class="mb-1 fw-bold" style="color: #111827;">{{ $totalOrders }}</h2>
-                <p class="mb-0 small" style="color: #6B7280;">Pesanan</p>
+                <p class="mb-0 small fw-semibold" style="color: #6B7280;">Pesanan</p>
             </div>
         </div>
     </div>
 
     <!-- Pending Orders -->
     <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-radius: 12px;">
+        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-radius: 12px; border: 1px solid rgba(233,213,255,0.6) !important;">
             <div class="card-body p-4">
                 <div class="d-flex align-items-start justify-content-between mb-3">
                     <div class="rounded d-flex align-items-center justify-content-center" 
-                         style="width: 48px; height: 48px; background-color: #F59E0B;">
+                         style="width: 48px; height: 48px; background-color: #F59E0B; box-shadow: 0 4px 10px rgba(245,158,11,0.2);">
                         <i class="bi bi-clock-history text-white fs-5"></i>
                     </div>
                     <span class="badge" style="background-color: #FEF3C7; color: #92400E; font-size: 0.7rem;">Proses</span>
                 </div>
                 <h2 class="mb-1 fw-bold" style="color: #111827;">{{ $pendingOrders }}</h2>
-                <p class="mb-0 small" style="color: #6B7280;">Pending</p>
+                <p class="mb-0 small fw-semibold" style="color: #6B7280;">Pending</p>
             </div>
         </div>
     </div>
@@ -96,30 +96,30 @@
 <!-- Quick Actions -->
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card border-0 shadow-sm" style="border: 1px solid #E9D5FF; border-radius: 12px;">
+        <div class="card border-0 shadow-sm" style="border: 1px solid rgba(233,213,255,0.9); border-radius: 20px;">
             <div class="card-body p-4">
                 <h5 class="mb-4 fw-bold" style="color: #111827;">Aksi Cepat</h5>
                 <div class="row g-3">
                     <div class="col-6 col-md-3">
-                        <a href="{{ route('categories.create') }}" class="btn w-100 py-3 shadow-sm" style="background-color: #7B3AED; color: white; border: none; border-radius: 10px;">
+                        <a href="{{ route('categories.create') }}" class="btn w-100 py-3 shadow-sm" style="background: linear-gradient(135deg, #7B3AED, #6D28D9); color: white; border: none; border-radius: 14px;">
                             <i class="bi bi-folder-plus fs-5 d-block mb-2"></i>
                             <span class="fw-semibold small">Tambah Kategori</span>
                         </a>
                     </div>
                     <div class="col-6 col-md-3">
-                        <a href="{{ route('books.create') }}" class="btn w-100 py-3 shadow-sm" style="background-color: #10B981; color: white; border: none; border-radius: 10px;">
+                        <a href="{{ route('books.create') }}" class="btn w-100 py-3 shadow-sm" style="background: linear-gradient(135deg, #10B981, #059669); color: white; border: none; border-radius: 14px;">
                             <i class="bi bi-book-half fs-5 d-block mb-2"></i>
                             <span class="fw-semibold small">Tambah Buku</span>
                         </a>
                     </div>
                     <div class="col-6 col-md-3">
-                        <a href="{{ route('orders.index') }}" class="btn w-100 py-3 shadow-sm" style="background-color: #F59E0B; color: white; border: none; border-radius: 10px;">
+                        <a href="{{ route('orders.index') }}" class="btn w-100 py-3 shadow-sm" style="background: linear-gradient(135deg, #F59E0B, #D97706); color: white; border: none; border-radius: 14px;">
                             <i class="bi bi-clipboard-check fs-5 d-block mb-2"></i>
                             <span class="fw-semibold small">Kelola Pesanan</span>
                         </a>
                     </div>
                     <div class="col-6 col-md-3">
-                        <a href="{{ route('admin.users') }}" class="btn w-100 py-3 shadow-sm" style="background-color: #3B82F6; color: white; border: none; border-radius: 10px;">
+                        <a href="{{ route('admin.users') }}" class="btn w-100 py-3 shadow-sm" style="background: linear-gradient(135deg, #3B82F6, #2563EB); color: white; border: none; border-radius: 14px;">
                             <i class="bi bi-people-fill fs-5 d-block mb-2"></i>
                             <span class="fw-semibold small">Kelola Pengguna</span>
                         </a>

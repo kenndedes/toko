@@ -13,21 +13,42 @@ use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $cartItems = Keranjang::with('buku')
+        $allCartItems = Keranjang::with('buku')
             ->where('user_id', auth()->id())
             ->get();
 
-        if ($cartItems->isEmpty()) {
+        if ($allCartItems->isEmpty()) {
             return redirect()->route('user.catalog')->with('error', 'Keranjang Anda kosong!');
+        }
+
+        $selectedCartIds = collect($request->input('selected_cart', []))
+            ->filter(fn ($id) => is_numeric($id))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        if ($request->has('selected_cart') && $selectedCartIds->isEmpty()) {
+            return redirect()->route('user.cart')->with('error', 'Pilih minimal satu item untuk checkout.');
+        }
+
+        if ($selectedCartIds->isNotEmpty()) {
+            $cartItems = $allCartItems->whereIn('id', $selectedCartIds->all())->values();
+
+            if ($cartItems->isEmpty()) {
+                return redirect()->route('user.cart')->with('error', 'Item yang dipilih tidak ditemukan. Silakan pilih ulang.');
+            }
+        } else {
+            $cartItems = $allCartItems;
+            $selectedCartIds = $cartItems->pluck('id')->values();
         }
 
         $total = $cartItems->sum(function($item) {
             return $item->buku->harga * $item->jumlah;
         });
 
-        return view('user.checkout.index', compact('cartItems', 'total'));
+        return view('user.checkout.index', compact('cartItems', 'total', 'selectedCartIds'));
     }
 
     public function process(Request $request)
@@ -41,16 +62,33 @@ class CheckoutController extends Controller
             'kodepos' => 'required|string|max:5',
             'catatan' => 'nullable|string',
             'shipping' => 'required|in:regular,express',
-            'metode_pembayaran' => 'required|in:transfer,gopay',
-            'bukti_transfer' => 'required|image|mimes:jpeg,png,jpg|max:2048', // Max 2MB
+            'metode_pembayaran' => 'required|in:cod',
+            'selected_cart' => 'nullable|array',
+            'selected_cart.*' => 'integer',
         ]);
 
-        $cartItems = Keranjang::with('buku')
+        $allCartItems = Keranjang::with('buku')
             ->where('user_id', auth()->id())
             ->get();
 
-        if ($cartItems->isEmpty()) {
+        if ($allCartItems->isEmpty()) {
             return redirect()->route('user.catalog')->with('error', 'Keranjang Anda kosong!');
+        }
+
+        $selectedCartIds = collect($validated['selected_cart'] ?? [])
+            ->filter(fn ($id) => is_numeric($id))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        if ($selectedCartIds->isNotEmpty()) {
+            $cartItems = $allCartItems->whereIn('id', $selectedCartIds->all())->values();
+        } else {
+            $cartItems = $allCartItems;
+        }
+
+        if ($cartItems->isEmpty()) {
+            return redirect()->route('user.cart')->with('error', 'Pilih minimal satu item untuk checkout.');
         }
 
         // Check stock
@@ -102,20 +140,18 @@ class CheckoutController extends Controller
             }
 
             // Create payment
-            $buktiPath = null;
-            if ($request->hasFile('bukti_transfer')) {
-                $buktiPath = $request->file('bukti_transfer')->store('payments', 'public');
-            }
+            $buktiPath = 'COD';
+            $paymentStatus = 'pending';
 
             Pembayaran::create([
                 'pesanan_id' => $pesanan->id,
                 'bukti_transfer' => $buktiPath,
-                'status' => 'pending',
+                'status' => $paymentStatus,
                 'metode_pembayaran' => $validated['metode_pembayaran'],
             ]);
 
-            // Clear cart
-            Keranjang::where('user_id', auth()->id())->delete();
+            // Clear selected cart items only
+            Keranjang::whereIn('id', $cartItems->pluck('id')->all())->delete();
         });
 
         return redirect()->route('user.orders')->with('success', 'Pesanan berhasil dibuat! Menunggu konfirmasi admin.');

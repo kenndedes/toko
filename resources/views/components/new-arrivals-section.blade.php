@@ -1,10 +1,10 @@
-@props(['books', 'title' => 'Buku Terbaru', 'viewAllLink' => '#'])
+@props(['books', 'title' => 'Buku Terbaru', 'desc' => 'Temukan koleksi buku terbaru kami', 'viewAllLink' => '#'])
 
 <!-- Section Header -->
 <div class="flex justify-between items-center mb-8">
     <div>
         <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{{ $title }}</h2>
-        <p class="text-gray-600 text-base md:text-lg">Temukan koleksi buku terbaru kami</p>
+        <p class="text-gray-600 text-base md:text-lg">{{ $desc }}</p>
     </div>
     <a href="{{ $viewAllLink }}" class="inline-flex items-center gap-2 text-purple-600 hover:text-purple-700 font-semibold text-base md:text-lg transition-colors">
         Lihat Semua

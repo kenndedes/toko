@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\RecaptchaV2;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,11 +30,21 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        ];
+
+        if (RecaptchaV2::enabled()) {
+            $rules['g-recaptcha-response'] = ['required', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! RecaptchaV2::validate(is_string($value) ? $value : null, request()->ip())) {
+                    $fail('Verifikasi CAPTCHA tidak valid.');
+                }
+            }];
+        }
+
+        $request->validate($rules);
 
         $user = User::create([
             'name' => $request->name,

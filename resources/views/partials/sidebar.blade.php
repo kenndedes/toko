@@ -5,6 +5,7 @@
         ['label' => 'Kategori', 'route' => 'categories.index', 'match' => 'categories.*', 'icon' => 'bi bi-folder'],
         ['label' => 'Daftar Buku', 'route' => 'books.index', 'match' => 'books.*', 'icon' => 'bi bi-book'],
         ['label' => 'Pengguna', 'route' => 'admin.users', 'match' => 'admin.users', 'icon' => 'bi bi-people'],
+        ['label' => 'Inbox Pesan', 'route' => 'admin.messages.index', 'match' => 'admin.messages.*', 'icon' => 'bi bi-chat-dots'],
         ['label' => 'Pesanan', 'route' => 'orders.index', 'match' => 'orders.index', 'icon' => 'bi bi-cart-check'],
     ];
 

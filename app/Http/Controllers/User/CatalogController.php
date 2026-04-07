@@ -41,6 +41,8 @@ class CatalogController extends Controller
             ->limit(4)
             ->get();
 
-        return view('user.catalog.show', compact('book', 'relatedBooks'));
+        $view = auth()->check() ? 'user.catalog.show' : 'public.catalog.show';
+
+        return view($view, compact('book', 'relatedBooks'));
     }
 }

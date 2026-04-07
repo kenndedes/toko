@@ -2,6 +2,145 @@
 
 @section('title', 'Katalog Buku')
 
+@push('styles')
+<style>
+    .catalog-book-card {
+        background-color: #ffffff;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid rgba(233,213,255,0.5);
+        text-decoration: none;
+    }
+    .catalog-book-card:hover {
+        transform: translateY(-0.5rem);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        border-color: rgba(147, 51, 234, 0.4);
+    }
+    .catalog-cover-wrap {
+        position: relative;
+        padding-top: 133.33%; /* 3:4 aspect ratio */
+        background: linear-gradient(to bottom right, #f3e8ff, #e9d5ff);
+        overflow: hidden;
+        display: block;
+    }
+    .catalog-cover-wrap img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .catalog-book-card:hover .catalog-cover-wrap img {
+        transform: scale(1.1);
+    }
+    .catalog-placeholder {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #d8b4fe;
+        font-size: 3rem;
+    }
+    .catalog-badge-category {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        background-color: #9333ea;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .catalog-card-body {
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    .catalog-title {
+        font-weight: 600;
+        color: #111827;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.25;
+        min-height: 2.5rem;
+        text-decoration: none;
+    }
+    .catalog-book-card:hover .catalog-title {
+        color: #7e22ce;
+    }
+    .catalog-author {
+        color: #6b7280;
+        font-size: 0.75rem;
+        margin-bottom: 0.75rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .catalog-footer {
+        margin-top: auto;
+        padding-top: 0.75rem;
+        border-top: 1px solid #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .catalog-price {
+        color: #9333ea;
+        font-weight: 700;
+        font-size: 0.875rem;
+    }
+    .catalog-stock-badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.2rem 0.5rem;
+        border-radius: 9999px;
+    }
+    .stock-available {
+        background-color: #dcfce7;
+        color: #15803d;
+    }
+    .stock-empty {
+        background-color: #fee2e2;
+        color: #b91c1c;
+    }
+    .pagination { display: flex; padding-left: 0; list-style: none; border-radius: 0.5rem; }
+    .page-link { position: relative; display: block; color: #7e22ce; text-decoration: none; background-color: #fff; border: 1px solid #e5e7eb; padding: 0.5rem 0.75rem; transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out; }
+    .page-link:hover { z-index: 2; color: #581c87; background-color: #f3f4f6; border-color: #e5e7eb; }
+    .page-link:focus { z-index: 3; color: #581c87; background-color: #f3f4f6; outline: 0; box-shadow: 0 0 0 0.25rem rgba(147, 51, 234, 0.25); }
+    .page-item:not(:first-child) .page-link { margin-left: -1px; }
+    .page-item.active .page-link { z-index: 3; color: #fff; background-color: #9333ea; border-color: #9333ea; }
+    .page-item.disabled .page-link { color: #9ca3af; pointer-events: none; background-color: #fff; border-color: #e5e7eb; }
+    .page-item:first-child .page-link { border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem; }
+    .page-item:last-child .page-link { border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem; }
+
+    .catalog-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+    .catalog-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem; font-size: 0.875rem; font-weight: 600; border-radius: 0.5rem; transition: all 0.2s; border: none; cursor: pointer; text-decoration: none; }
+    .catalog-btn-primary { background-color: #f3e8ff; color: #7e22ce; }
+    .catalog-btn-primary:hover { background-color: #e9d5ff; color: #6b21a8; }
+    .catalog-btn-cart { background-color: #9333ea; color: white; width: 2.5rem; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.5rem; transition: all 0.2s; text-decoration: none; border: none; }
+    .catalog-btn-cart:hover { background-color: #7e22ce; color: white; }
+    .catalog-btn-disabled { background-color: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+</style>
+@endpush
+
 @section('content')
 <div class="container-fluid">
     <!-- Header -->
@@ -11,17 +150,24 @@
     </div>
 
     <!-- Search & Filter -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
+    <div class="card shadow-sm mb-4" style="border-radius: 20px; border: 1px solid #E9D5FF; overflow: hidden;">
+        <div class="card-body" style="background: linear-gradient(180deg, #FBF8FF 0%, #FFFFFF 100%);">
             <form method="GET" action="{{ route('user.catalog') }}">
                 <div class="row g-3">
                     <!-- Search -->
                     <div class="col-md-5">
-                        <input type="text" 
-                               name="search" 
-                               value="{{ request('search') }}"
-                               placeholder="Cari judul, penulis, atau penerbit..."
-                               class="form-control">
+                        <div class="input-group">
+                            <input type="text" 
+                                   name="search" 
+                                   value="{{ request('search') }}"
+                                   placeholder="Cari judul, penulis, atau penerbit..."
+                                   class="form-control">
+                            @if(request('search'))
+                                <a href="{{ route('user.catalog', ['kategori' => request('kategori')]) }}" class="btn btn-outline-secondary d-flex align-items-center" style="border-color: #dee2e6;">
+                                    <i class="bi bi-x"></i>
+                                </a>
+                            @endif
+                        </div>
                     </div>
                     
                     <!-- Category Filter -->
@@ -50,95 +196,64 @@
 
     <!-- Books Grid -->
     @if($books->count() > 0)
-        <div class="row g-4 mb-4">
+        <div class="row g-4 mb-4 catalog-grid">
             @foreach($books as $book)
-                <div class="col-sm-6 col-lg-4 col-xl-3">
-                    <div class="card book-card h-100 border-0 shadow-sm" style="border-radius: 16px; overflow: hidden; transition: all 0.3s ease;">
-                        <!-- Clickable Image Area -->
-                        <a href="{{ route('user.catalog.show', $book->id) }}" class="text-decoration-none position-relative" style="display: block;">
-                            <div class="book-image-wrapper" style="height: 280px; overflow: hidden; position: relative;">
-                                @if($book->gambar)
-                                    <img src="{{ asset('storage/' . $book->gambar) }}" 
-                                         alt="{{ $book->judul }}"
-                                         class="w-100 h-100 book-image" 
-                                         style="object-fit: cover; transition: transform 0.4s ease;">
-                                @else
-                                    <div class="d-flex align-items-center justify-content-center h-100" style="background: linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%);">
-                                        <i class="bi bi-book text-secondary" style="font-size: 4.5rem; opacity: 0.4;"></i>
-                                    </div>
-                                @endif
-                                
-                                <!-- Category Badge Overlay -->
-                                <div class="position-absolute top-0 start-0 m-3">
-                                    <span class="badge text-white px-3 py-2 shadow-sm" style="background-color: #7B3AED; font-size: 0.7rem; border-radius: 20px; font-weight: 600; letter-spacing: 0.3px;">
-                                        {{ $book->kategori->nama ?? 'Umum' }}
-                                    </span>
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="catalog-book-card">
+                        <a href="{{ route('user.catalog.show', $book->id) }}" class="catalog-cover-wrap">
+                            @if($book->gambar)
+                                <img src="{{ asset('storage/' . $book->gambar) }}" alt="{{ $book->judul }}" loading="lazy">
+                            @else
+                                <div class="catalog-placeholder">
+                                    <i class="bi bi-book"></i>
                                 </div>
-                                
-                                <!-- Stock Badge (if low stock) -->
-                                @if($book->stok > 0 && $book->stok <= 5)
-                                    <div class="position-absolute top-0 end-0 m-3">
-                                        <span class="badge bg-warning text-dark px-2 py-1 shadow-sm" style="font-size: 0.65rem; border-radius: 12px; font-weight: 600;">
-                                            Stok Terbatas
-                                        </span>
-                                    </div>
-                                @endif
+                            @endif
+                            <div class="catalog-badge-category">
+                                {{ Str::limit($book->kategori->nama ?? 'Umum', 12) }}
                             </div>
+                            @if($book->stok > 0 && $book->stok <= 5)
+                                <div class="catalog-badge-category" style="top: 2.2rem; background-color: #ef4444;">
+                                    Sisa {{ $book->stok }}
+                                </div>
+                            @endif
                         </a>
-                        
-                        <div class="card-body d-flex flex-column p-3 bg-white" style="flex: 1;">
-                            <!-- Title (Clickable) -->
+                        <div class="catalog-card-body">
                             <a href="{{ route('user.catalog.show', $book->id) }}" class="text-decoration-none">
-                                <h5 class="card-title fw-bold mb-2 text-dark" style="font-size: 0.95rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; transition: color 0.2s;">
-                                    {{ $book->judul }}
-                                </h5>
+                                <h3 class="catalog-title">{{ $book->judul }}</h3>
                             </a>
+                            <p class="catalog-author">{{ $book->penulis }}</p>
                             
-                            <!-- Author & Publisher -->
-                            <p class="text-muted mb-1" style="font-size: 0.8rem; font-weight: 500;">{{ $book->penulis }}</p>
-                            <p class="text-muted mb-3" style="font-size: 0.7rem; opacity: 0.7;">{{ $book->penerbit }} • {{ $book->tahun }}</p>
-                            
-                            <!-- Price & Stock -->
-                            <div class="d-flex justify-content-between align-items-center mb-3 mt-auto pt-2 border-top">
-                                <div>
-                                    <span class="h5 fw-bold mb-0 d-block" style="color: #7B3AED; font-size: 1.15rem;">
-                                        Rp {{ number_format($book->harga, 0, ',', '.') }}
-                                    </span>
-                                </div>
+                            <div class="catalog-footer">
+                                <span class="catalog-price">Rp {{ number_format($book->harga, 0, ',', '.') }}</span>
                                 @if($book->stok > 0)
-                                    <span class="badge bg-success-subtle text-success" style="font-size: 0.7rem; padding: 0.35rem 0.6rem; border-radius: 8px; font-weight: 600;">
-                                        <i class="bi bi-check-circle-fill me-1" style="font-size: 0.65rem;"></i>Tersedia
-                                    </span>
+                                    <span class="catalog-stock-badge stock-available">Tersedia</span>
                                 @else
-                                    <span class="badge bg-danger-subtle text-danger" style="font-size: 0.7rem; padding: 0.35rem 0.6rem; border-radius: 8px; font-weight: 600;">
-                                        <i class="bi bi-x-circle-fill me-1" style="font-size: 0.65rem;"></i>Habis
-                                    </span>
+                                    <span class="catalog-stock-badge stock-empty">Habis</span>
                                 @endif
                             </div>
-                            
-                            <!-- Action Buttons -->
-                            <div class="d-flex gap-2">
-                                <a href="{{ route('user.catalog.show', $book->id) }}" 
-                                   class="btn btn-detail flex-grow-1 shadow-sm" 
-                                   style="background: linear-gradient(135deg, #7B3AED, #6D28D9); color: white; border: none; border-radius: 10px; padding: 0.6rem 1rem; font-weight: 600; font-size: 0.85rem; transition: all 0.3s ease;">
-                                    <i class="bi bi-eye me-1"></i>Lihat Detail
+
+                            <div class="catalog-actions">
+                                <a href="{{ route('user.catalog.show', $book->id) }}" class="catalog-btn catalog-btn-primary">
+                                    <i class="bi bi-eye me-1"></i> Detail
                                 </a>
-                                
+
                                 @if($book->stok > 0)
-                                    <form action="{{ route('user.cart.add', $book->id) }}" method="POST" class="d-inline" onsubmit="return handleQuickAdd(event, '{{ $book->judul }}')">
-                                        @csrf
-                                        <input type="hidden" name="jumlah" value="1">
-                                        <button type="submit" 
-                                                class="btn btn-cart shadow-sm d-flex align-items-center justify-content-center" 
-                                                style="background: linear-gradient(135deg, #3B82F6, #2563EB); color: white; border: none; width: 44px; height: 44px; border-radius: 10px; padding: 0; transition: all 0.3s ease;">
-                                            <i class="bi bi-cart-plus" style="font-size: 1.1rem;"></i>
-                                        </button>
-                                    </form>
+                                    @auth
+                                        <form action="{{ route('user.cart.add', $book->id) }}" method="POST" onsubmit="return handleQuickAdd(event, '{{ $book->judul }}')" class="m-0">
+                                            @csrf
+                                            <input type="hidden" name="jumlah" value="1">
+                                            <button type="submit" class="catalog-btn-cart" aria-label="Tambah ke keranjang" title="Tambah ke keranjang">
+                                                <i class="bi bi-cart-plus"></i>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('login') }}" class="catalog-btn-cart" aria-label="Login untuk menambahkan ke keranjang" title="Login untuk menambahkan ke keranjang">
+                                            <i class="bi bi-person-lock"></i>
+                                        </a>
+                                    @endauth
                                 @else
-                                    <button class="btn btn-secondary shadow-sm d-flex align-items-center justify-content-center" 
-                                            style="width: 44px; height: 44px; border-radius: 10px; padding: 0; cursor: not-allowed;" 
-                                            disabled>
-                                        <i class="bi bi-cart-x" style="font-size: 1.1rem;"></i>
+                                    <button class="catalog-btn-cart catalog-btn-disabled" disabled aria-label="Stok habis">
+                                        <i class="bi bi-cart-x"></i>
                                     </button>
                                 @endif
                             </div>
@@ -163,185 +278,4 @@
         </div>
     @endif
 </div>
-
-<style>
-    /* Book Card Hover Effects */
-    .book-card {
-        position: relative;
-        background: white;
-    }
-    
-    .book-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 12px 40px rgba(124, 58, 237, 0.15) !important;
-    }
-    
-    .book-card:hover .book-image {
-        transform: scale(1.08);
-    }
-    
-    .book-card a:hover .card-title {
-        color: #7B3AED !important;
-    }
-    
-    /* Button Hover Effects */
-    .btn-detail:hover {
-        background: linear-gradient(135deg, #6D28D9, #5B21B6) !important;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(124, 58, 237, 0.3) !important;
-    }
-    
-    .btn-cart:hover {
-        background: linear-gradient(135deg, #2563EB, #1D4ED8) !important;
-        transform: scale(1.1) rotate(5deg);
-        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4) !important;
-    }
-    
-    /* Image Container */
-    .book-image-wrapper {
-        position: relative;
-        background: #F9FAFB;
-    }
-    
-    .book-image-wrapper::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 60px;
-        background: linear-gradient(to top, rgba(0,0,0,0.05), transparent);
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-    
-    .book-card:hover .book-image-wrapper::after {
-        opacity: 1;
-    }
-    
-    /* Badge Animations */
-    .badge {
-        transition: transform 0.2s ease;
-    }
-    
-    .book-card:hover .badge {
-        transform: scale(1.05);
-    }
-    
-    /* Smooth transitions for all interactive elements */
-    .book-card * {
-        transition: all 0.3s ease;
-    }
-    
-    /* Price highlight on hover */
-    .book-card:hover .h5.fw-bold {
-        transform: scale(1.05);
-    }
-</style>
-
-<script>
-    function handleQuickAdd(event, bookTitle) {
-        event.preventDefault();
-        const form = event.target;
-        const button = form.querySelector('button');
-        const originalHTML = button.innerHTML;
-        
-        // Show loading state
-        button.innerHTML = '<i class="bi bi-hourglass-split"></i>';
-        button.disabled = true;
-        
-        // Submit form
-        fetch(form.action, {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value,
-                'Accept': 'application/json',
-            },
-            body: new FormData(form)
-        })
-        .then(response => {
-            if (response.ok) {
-                // Show success
-                button.innerHTML = '<i class="bi bi-check-lg"></i>';
-                button.style.background = 'linear-gradient(135deg, #10B981, #059669)';
-                
-                // Show toast notification
-                showToast(`"${bookTitle}" berhasil ditambahkan ke keranjang!`, 'success');
-                
-                // Reset button after 2 seconds
-                setTimeout(() => {
-                    button.innerHTML = originalHTML;
-                    button.style.background = '';
-                    button.disabled = false;
-                }, 2000);
-            } else {
-                throw new Error('Failed to add to cart');
-            }
-        })
-        .catch(error => {
-            // Show error
-            button.innerHTML = '<i class="bi bi-x-lg"></i>';
-            button.style.background = 'linear-gradient(135deg, #EF4444, #DC2626)';
-            
-            showToast('Gagal menambahkan ke keranjang. Silakan coba lagi.', 'error');
-            
-            setTimeout(() => {
-                button.innerHTML = originalHTML;
-                button.style.background = '';
-                button.disabled = false;
-            }, 2000);
-        });
-        
-        return false;
-    }
-    
-    function showToast(message, type) {
-        // Create toast element
-        const toast = document.createElement('div');
-        toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed bottom-0 end-0 m-4 shadow-lg`;
-        toast.style.cssText = 'z-index: 9999; min-width: 300px; border-radius: 12px; animation: slideInUp 0.3s ease;';
-        toast.innerHTML = `
-            <div class="d-flex align-items-center">
-                <i class="bi bi-${type === 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill'} me-2" style="font-size: 1.2rem;"></i>
-                <div>${message}</div>
-            </div>
-        `;
-        
-        document.body.appendChild(toast);
-        
-        // Remove toast after 3 seconds
-        setTimeout(() => {
-            toast.style.animation = 'slideOutDown 0.3s ease';
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
-    }
-    
-    // Add CSS animation
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideInUp {
-            from {
-                transform: translateY(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        
-        @keyframes slideOutDown {
-            from {
-                transform: translateY(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateY(100%);
-                opacity: 0;
-            }
-        }
-    `;
-    document.head.appendChild(style);
-</script>
 @endsection

@@ -69,10 +69,31 @@
                 </div>
                 
                 <!-- Navigation Menu -->
-                <div class="hidden md:flex items-center space-x-8">
+                <div class="hidden md:flex items-center gap-5">
                     <a href="#koleksi" class="text-gray-600 hover:text-purple-600 transition-colors duration-300 font-medium text-base">Koleksi</a>
-                    <a href="#fitur" class="text-gray-600 hover:text-purple-600 transition-colors duration-300 font-medium text-base">Fitur</a>
-                    <a href="#cara-baca" class="text-gray-600 hover:text-purple-600 transition-colors duration-300 font-medium text-base">Cara Baca</a>
+                    <a href="#contact" class="text-gray-600 hover:text-purple-600 transition-colors duration-300 font-medium text-base">Kontak</a>
+                    <div class="relative" id="navSearchWrap">
+                        <form action="{{ route('welcome') }}#koleksi" method="GET" class="relative">
+                            <input
+                                id="navSearchInput"
+                                type="text"
+                                name="search"
+                                placeholder="Cari judul, penulis, penerbit..."
+                                class="w-72 rounded-full border border-purple-200 bg-white py-2 pl-10 pr-4 text-sm text-gray-700 outline-none transition-all duration-300 focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                                autocomplete="off"
+                            >
+                            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"></path>
+                            </svg>
+                        </form>
+
+                        <div id="navSearchDropdown" class="hidden absolute right-0 mt-3 w-[28rem] rounded-2xl border border-purple-100 bg-white p-2 shadow-2xl">
+                            <div id="navSearchResults" class="max-h-[420px] overflow-y-auto"></div>
+                            <a id="navSearchAllLink" href="{{ route('welcome') }}#koleksi" class="mt-2 block rounded-xl border border-purple-100 px-4 py-2 text-center text-sm font-semibold text-purple-600 transition hover:bg-purple-50">
+                                Lihat semua hasil pencarian
+                            </a>
+                        </div>
+                    </div>
                     <a href="{{ route('login') }}" class="text-gray-600 hover:text-purple-600 transition-colors duration-300 font-medium text-base">Login</a>
                     <a href="{{ route('register') }}" class="bg-purple-600 text-white hover:bg-purple-700 px-6 py-2.5 rounded-lg font-semibold text-base transition-all duration-300 shadow-sm hover:shadow-md">Daftar</a>
                 </div>
@@ -139,7 +160,7 @@
                                     </svg>
                                 </div>
                             </div>
-                            <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">10K+</p>
+                            <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">{{ number_format($stats['books']) }}+</p>
                             <p class="text-gray-600 text-xs sm:text-sm font-medium">Buku Tersedia</p>
                         </div>
                         <div class="space-y-1">
@@ -150,7 +171,7 @@
                                     </svg>
                                 </div>
                             </div>
-                            <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">5K+</p>
+                            <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">{{ number_format($stats['customers']) }}+</p>
                             <p class="text-gray-600 text-xs sm:text-sm font-medium">Pelanggan Puas</p>
                         </div>
                         <div class="space-y-1">
@@ -161,8 +182,8 @@
                                     </svg>
                                 </div>
                             </div>
-                            <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">24H</p>
-                            <p class="text-gray-600 text-xs sm:text-sm font-medium">Pengiriman</p>
+                            <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">{{ number_format($stats['categories']) }}+</p>
+                            <p class="text-gray-600 text-xs sm:text-sm font-medium">Kategori</p>
                         </div>
                     </div>
                 </div>
@@ -283,62 +304,14 @@
     </section>
 
     <!-- New Arrivals Section -->
-    <section class="py-16 md:py-20 px-4 md:px-6 lg:px-8 bg-white">
+    <section id="koleksi" class="py-16 md:py-20 px-4 md:px-6 lg:px-8 bg-white">
         <div class="max-w-7xl mx-auto">
             <x-new-arrivals-section 
                 :books="$newBooks" 
-                title="Buku Terbaru" 
-                :viewAllLink="route('user.catalog')"
+                title="{{ $title ?? 'Buku Terbaru' }}" 
+                desc="{{ $desc ?? 'Temukan koleksi buku terbaru kami' }}"
+                :viewAllLink="route('welcome')"
             />
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section id="fitur" class="py-16 md:py-24 px-4 md:px-6 lg:px-8 bg-white">
-        <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-12 md:mb-20">
-                <h3 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-5 tracking-tight">
-                    Kenapa Belanja di Bookly?
-                </h3>
-                <p class="text-base md:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed px-4">
-                    Nikmati pengalaman berbelanja buku terbaik dengan keunggulan yang kami tawarkan
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 lg:gap-10">
-                <!-- Feature 1 -->
-                <div class="bg-gradient-to-br from-purple-50 to-white p-8 md:p-10 rounded-2xl hover:shadow-lg transition-all duration-300 border border-purple-100 hover:border-purple-200">
-                    <div class="w-14 h-14 bg-purple-600 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                        </svg>
-                    </div>
-                    <h4 class="text-xl md:text-2xl font-bold text-gray-900 mb-3 tracking-tight">Koleksi Lengkap</h4>
-                    <p class="text-sm md:text-base text-gray-600 leading-relaxed">Lebih dari 10.000 judul buku dari berbagai genre, penerbit, dan penulis terkemuka</p>
-                </div>
-
-                <!-- Feature 2 -->
-                <div class="bg-gradient-to-br from-purple-50 to-white p-8 md:p-10 rounded-2xl hover:shadow-lg transition-all duration-300 border border-purple-100 hover:border-purple-200">
-                    <div class="w-14 h-14 bg-purple-500 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-                        </svg>
-                    </div>
-                    <h4 class="text-xl md:text-2xl font-bold text-gray-900 mb-3 tracking-tight">Harga Terbaik</h4>
-                    <p class="text-sm md:text-base text-gray-600 leading-relaxed">Dapatkan harga kompetitif dengan berbagai promo menarik dan diskon spesial setiap bulan</p>
-                </div>
-
-                <!-- Feature 3 -->
-                <div class="bg-gradient-to-br from-purple-50 to-white p-8 md:p-10 rounded-2xl hover:shadow-lg transition-all duration-300 border border-purple-100 hover:border-purple-200">
-                    <div class="w-14 h-14 bg-purple-600 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
-                        </svg>
-                    </div>
-                    <h4 class="text-xl md:text-2xl font-bold text-gray-900 mb-3 tracking-tight">Pengiriman Cepat</h4>
-                    <p class="text-sm md:text-base text-gray-600 leading-relaxed">Pesanan diproses maksimal 24 jam dengan pengiriman aman ke seluruh Indonesia</p>
-                </div>
-            </div>
         </div>
     </section>
 
@@ -457,6 +430,73 @@
         </div>
     </section>
 
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 md:py-24 px-4 md:px-6 lg:px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 md:mb-16">
+                <h3 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 tracking-tight">Hubungi Tim Bookly</h3>
+                <p class="text-base md:text-lg text-gray-600 max-w-2xl mx-auto">Punya pertanyaan atau butuh bantuan? Kirim pesan langsung lewat form ini.</p>
+            </div>
+
+            @if (session('success'))
+                <div class="max-w-3xl mx-auto mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-800">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="max-w-3xl mx-auto mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+                    <p class="font-semibold mb-1">Periksa kembali input Anda:</p>
+                    <ul class="list-disc list-inside text-sm">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 md:gap-10">
+                <div class="lg:col-span-2 bg-gradient-to-br from-purple-50 to-white border border-purple-100 rounded-2xl p-6 md:p-8">
+                    <h4 class="text-2xl font-bold text-gray-900 mb-4">Kontak Cepat</h4>
+                    <div class="space-y-4 text-gray-700">
+                        <p><span class="font-semibold">Email:</span> info@bookly.com</p>
+                        <p><span class="font-semibold">Telepon:</span> (021) 1234-5678</p>
+                        <p><span class="font-semibold">Jam Operasional:</span> Senin - Sabtu, 08:00 - 21:00</p>
+                    </div>
+                    <div class="mt-6 p-4 rounded-xl bg-white border border-purple-100">
+                        <p class="text-sm text-gray-600">Rata-rata respon tim support</p>
+                        <p class="text-2xl font-bold text-purple-600">&lt; 2 Jam</p>
+                    </div>
+                </div>
+
+                <form action="{{ route('contact.messages.store') }}" method="POST" class="lg:col-span-3 bg-white border border-purple-100 rounded-2xl p-6 md:p-8 shadow-sm">
+                    @csrf
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Nama</label>
+                            <input type="text" name="name" value="{{ old('name', auth()->user()->name ?? '') }}" class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                            <input type="email" name="email" value="{{ old('email', auth()->user()->email ?? '') }}" class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Subjek</label>
+                        <input type="text" name="subject" value="{{ old('subject') }}" class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Pesan</label>
+                        <textarea name="message" rows="5" class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" required>{{ old('message') }}</textarea>
+                    </div>
+                    <button type="submit" class="inline-flex items-center justify-center bg-purple-600 text-white hover:bg-purple-700 px-8 py-3 rounded-lg font-semibold transition-all duration-300 shadow-sm hover:shadow-md">
+                        Kirim Pesan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer class="bg-gray-900 py-12 md:py-16 px-4 md:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
@@ -484,7 +524,7 @@
                 <div>
                     <h5 class="font-semibold text-purple-400 mb-5 text-sm uppercase tracking-wider">Perusahaan</h5>
                     <ul class="space-y-3">
-                        <li><a href="#" class="text-gray-400 hover:text-purple-400 transition-colors text-base">Tentang Kami</a></li>
+                        <li><a href="#tentang" class="text-gray-400 hover:text-purple-400 transition-colors text-base">Tentang Kami</a></li>
                         <li><a href="#" class="text-gray-400 hover:text-purple-400 transition-colors text-base">Karir</a></li>
                         <li><a href="#" class="text-gray-400 hover:text-purple-400 transition-colors text-base">Blog</a></li>
                         <li><a href="#" class="text-gray-400 hover:text-purple-400 transition-colors text-base">Partnership</a></li>
@@ -497,7 +537,7 @@
                     <ul class="space-y-3 text-gray-400 text-base mb-4">
                         <li><a href="#" class="hover:text-purple-400 transition-colors">FAQ</a></li>
                         <li><a href="#" class="hover:text-purple-400 transition-colors">Panduan</a></li>
-                        <li><a href="#" class="hover:text-purple-400 transition-colors">Kontak</a></li>
+                        <li><a href="#contact" class="hover:text-purple-400 transition-colors">Kontak</a></li>
                     </ul>
                     <div class="space-y-2 text-gray-400 text-sm">
                         <p>info@bookly.com</p>
@@ -517,6 +557,110 @@
         </div>
     </footer>
 
+    <script>
+        (function () {
+            const input = document.getElementById('navSearchInput');
+            const dropdown = document.getElementById('navSearchDropdown');
+            const results = document.getElementById('navSearchResults');
+            const wrap = document.getElementById('navSearchWrap');
+            const allLink = document.getElementById('navSearchAllLink');
+
+            if (!input || !dropdown || !results || !wrap || !allLink) {
+                return;
+            }
+
+            let debounceTimer = null;
+
+            function hideDropdown() {
+                dropdown.classList.add('hidden');
+            }
+
+            function showDropdown() {
+                dropdown.classList.remove('hidden');
+            }
+
+            function renderEmptyState(label) {
+                results.innerHTML = '<div class="rounded-xl border border-purple-100 bg-purple-50 px-4 py-5 text-center text-sm text-gray-600">' + label + '</div>';
+            }
+
+            function renderBooks(items) {
+                if (!items.length) {
+                    renderEmptyState('Buku tidak ditemukan, coba kata kunci lain.');
+                    return;
+                }
+
+                results.innerHTML = items.map(function (item) {
+                    const imageSection = item.gambar
+                        ? '<img src="' + item.gambar + '" alt="' + item.judul.replace(/"/g, '&quot;') + '" class="h-full w-full object-cover">'
+                        : '<div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-purple-100 to-purple-200"><svg class="h-6 w-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></div>';
+
+                    return '<a href="' + item.url + '" class="group mb-2 flex items-center gap-3 rounded-xl border border-purple-100 bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md">'
+                        + '<div class="h-16 w-12 shrink-0 overflow-hidden rounded-lg">' + imageSection + '</div>'
+                        + '<div class="min-w-0 flex-1">'
+                        + '<p class="truncate font-semibold text-gray-900 group-hover:text-purple-700">' + item.judul + '</p>'
+                        + '<p class="truncate text-xs text-gray-500">' + item.penulis + '</p>'
+                        + '<p class="mt-1 text-sm font-bold text-purple-600">Rp ' + item.harga + '</p>'
+                        + '</div>'
+                        + '</a>';
+                }).join('');
+            }
+
+            function fetchSuggestions(keyword) {
+                const endpoint = '{{ route('search.suggestions') }}?q=' + encodeURIComponent(keyword);
+
+                fetch(endpoint, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                })
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) {
+                        renderBooks(Array.isArray(data) ? data : []);
+                        showDropdown();
+                    })
+                    .catch(function () {
+                        renderEmptyState('Terjadi kendala saat memuat hasil pencarian.');
+                        showDropdown();
+                    });
+            }
+
+            input.addEventListener('input', function () {
+                const keyword = input.value.trim();
+                allLink.href = '{{ route('welcome') }}' + (keyword ? ('?search=' + encodeURIComponent(keyword)) : '') + '#koleksi';
+
+                if (debounceTimer) {
+                    clearTimeout(debounceTimer);
+                }
+
+                if (keyword.length < 2) {
+                    if (keyword.length === 0) {
+                        hideDropdown();
+                    } else {
+                        renderEmptyState('Ketik minimal 2 huruf untuk mulai mencari.');
+                        showDropdown();
+                    }
+                    return;
+                }
+
+                debounceTimer = setTimeout(function () {
+                    fetchSuggestions(keyword);
+                }, 220);
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!wrap.contains(event.target)) {
+                    hideDropdown();
+                }
+            });
+
+            input.addEventListener('focus', function () {
+                if (input.value.trim().length >= 2) {
+                    fetchSuggestions(input.value.trim());
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
 

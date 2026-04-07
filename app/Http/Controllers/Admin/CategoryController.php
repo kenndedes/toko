@@ -9,9 +9,16 @@ use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Kategori::withCount('buku')->latest()->paginate(10);
+        $query = Kategori::withCount('buku');
+
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where('nama', 'like', "%{$search}%");
+        }
+
+        $categories = $query->latest()->paginate(10)->appends($request->query());
         return view('admin.categories.index', compact('categories'));
     }
 

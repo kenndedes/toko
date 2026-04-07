@@ -14,19 +14,19 @@
     </nav>
 
     <!-- Book Detail -->
-    <div class="row">
+    <div class="row g-4 align-items-start">
         <!-- Book Cover -->
-        <div class="col-lg-4 mb-4">
-            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm detail-cover-card" style="border-radius: 12px;">
                 <div class="card-body p-4 text-center">
                     @if($book->gambar)
-                        <img src="{{ asset('storage/' . $book->gambar) }}" 
-                             alt="{{ $book->judul }}"
-                             class="rounded mb-3"
-                             style="width: 100%; max-width: 280px; height: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <div class="detail-cover-frame mb-3 mx-auto">
+                            <img src="{{ asset('storage/' . $book->gambar) }}" 
+                                 alt="{{ $book->judul }}"
+                                 class="detail-cover-image rounded">
+                        </div>
                     @else
-                        <div class="rounded d-flex align-items-center justify-content-center mx-auto mb-3" 
-                             style="width: 280px; height: 390px; background: linear-gradient(135deg, #E9D5FF 0%, #DDD6FE 100%);">
+                        <div class="detail-cover-frame rounded d-flex align-items-center justify-content-center mx-auto mb-3 detail-cover-placeholder">
                             <i class="bi bi-book" style="font-size: 5rem; color: #7B3AED;"></i>
                         </div>
                     @endif
@@ -151,14 +151,8 @@
                     @endif
 
                     <div class="row g-2 mt-3">
-                        <div class="col-6">
-                            <a href="{{ route('user.cart') }}" class="btn btn-outline-primary w-100" 
-                               style="height: 40px; border-radius: 8px; border-width: 1.5px; font-weight: 600;">
-                                <i class="bi bi-cart3 me-2"></i>Keranjang
-                            </a>
-                        </div>
-                        <div class="col-6">
-                            <a href="{{ route('user.catalog') }}" class="btn btn-outline-secondary w-100" 
+                        <div class="col-12">
+                            <a href="{{ route('welcome') }}" class="btn btn-outline-secondary w-100" 
                                style="height: 40px; border-radius: 8px; border-width: 1.5px; font-weight: 600;">
                                 <i class="bi bi-arrow-left me-2"></i>Kembali
                             </a>
@@ -171,32 +165,33 @@
 
     <!-- Related Books -->
     @if($relatedBooks->count() > 0)
-        <div class="mb-4">
+        <div class="mb-4 mt-2">
             <h2 class="h4 fw-bold mb-3">Buku Terkait</h2>
+            <p class="text-muted mb-3" style="font-size: 0.875rem;">Buku lain yang mungkin Anda suka</p>
             <div class="row g-3">
                 @foreach($relatedBooks as $related)
-                    <div class="col-6 col-md-3">
-                        <div class="card h-100 shadow-sm">
-                            <div style="height: 200px; overflow: hidden;">
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="card h-100 shadow-sm related-book-card">
+                            <div class="related-cover-wrap">
                                 @if($related->gambar)
                                     <img src="{{ asset('storage/' . $related->gambar) }}" 
                                          alt="{{ $related->judul }}"
-                                         class="card-img-top h-100 w-100" 
+                                         class="card-img-top h-100 w-100 related-cover-image" 
                                          style="object-fit: cover;">
                                 @else
-                                    <div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                                    <div class="d-flex align-items-center justify-content-center h-100 related-cover-placeholder">
                                         <i class="bi bi-book text-secondary" style="font-size: 3rem;"></i>
                                     </div>
                                 @endif
                             </div>
                             <div class="card-body p-3">
-                                <h6 class="fw-bold mb-2" style="font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                <h6 class="fw-bold mb-2 related-book-title" style="font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
                                     {{ $related->judul }}
                                 </h6>
-                                <p class="text-muted mb-2" style="font-size: 0.75rem;">{{ $related->penulis }}</p>
+                                <p class="text-muted mb-2 related-book-author" style="font-size: 0.75rem;">{{ $related->penulis }}</p>
                                 <p class="h6 fw-bold mb-3" style="color: #7B3AED;">Rp {{ number_format($related->harga, 0, ',', '.') }}</p>
                                 <a href="{{ route('user.catalog.show', $related->id) }}" 
-                                   class="btn btn-primary btn-sm w-100">
+                                   class="btn btn-primary btn-sm w-100 related-book-btn">
                                     Lihat Detail
                                 </a>
                             </div>
@@ -273,6 +268,34 @@
     input[type="number"] {
         -moz-appearance: textfield;
     }
+
+    .detail-cover-card {
+        position: sticky;
+        top: 88px;
+    }
+
+    .detail-cover-frame {
+        width: 100%;
+        max-width: 280px;
+        aspect-ratio: 3 / 4;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .detail-cover-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .detail-cover-card:hover .detail-cover-image {
+        transform: scale(1.03);
+    }
+
+    .detail-cover-placeholder {
+        background: linear-gradient(135deg, #E9D5FF 0%, #DDD6FE 100%);
+    }
     
     /* Utility classes */
     .space-y-2 > * + * {
@@ -317,6 +340,56 @@
     
     .card-body:hover img {
         transform: scale(1.02);
+    }
+
+    .related-book-card {
+        border: 1px solid rgba(233,213,255,0.8);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .related-cover-wrap {
+        aspect-ratio: 3 / 4;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 100%);
+    }
+
+    .related-cover-image {
+        transition: transform 0.35s ease;
+    }
+
+    .related-book-card:hover .related-cover-image {
+        transform: scale(1.06);
+    }
+
+    .related-cover-placeholder {
+        background: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 100%);
+    }
+
+    .related-book-title {
+        min-height: 2.5rem;
+    }
+
+    .related-book-author {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .related-book-btn {
+        background: linear-gradient(135deg, #7B3AED 0%, #A78BFA 100%);
+        border: none;
+        font-weight: 600;
+    }
+
+    .related-book-btn:hover {
+        background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%);
+    }
+
+    @media (max-width: 991.98px) {
+        .detail-cover-card {
+            position: static;
+        }
     }
 </style>
 @endsection

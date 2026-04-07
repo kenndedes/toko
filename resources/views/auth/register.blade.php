@@ -8,6 +8,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet" type="text/css" />
+    @if(\App\Services\RecaptchaV2::enabled())
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
     
     <style>
         * {
@@ -189,6 +192,15 @@
                             </div>
 
                             <!-- Submit Button -->
+                            @if(\App\Services\RecaptchaV2::enabled())
+                                <div class="flex justify-center pt-1">
+                                    <div class="g-recaptcha" data-sitekey="{{ \App\Services\RecaptchaV2::siteKey() }}"></div>
+                                </div>
+                                @error('g-recaptcha-response')
+                                    <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            @endif
+
                             <button type="submit" class="w-full bg-purple-600 text-white hover:bg-purple-700 py-3.5 rounded-xl font-semibold text-base transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] mt-6">
                                 Daftar Sekarang
                             </button>

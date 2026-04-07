@@ -2,12 +2,79 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Models\Buku;
+use App\Models\Kategori;
+use App\Models\User;
+use App\Http\Controllers\ContactMessageController;
 
-Route::get('/', function () {
-    $newBooks = Buku::orderBy('created_at', 'desc')->take(10)->get();
-    return view('welcome', compact('newBooks'));
+Route::get('/', function (Request $request) {
+    if ($request->has('search') && $request->search) {
+        $search = $request->search;
+        $newBooks = Buku::where('stok', '>', 0)
+            ->where(function($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                  ->orWhere('penulis', 'like', "%{$search}%")
+                  ->orWhere('penerbit', 'like', "%{$search}%");
+            })
+            ->orderBy('created_at', 'desc')
+            ->take(20)
+            ->get();
+        
+        $title = 'Hasil Pencarian: ' . $search;
+        $desc = 'Menampilkan hasil pencarian buku';
+    } else {
+        $newBooks = Buku::orderBy('created_at', 'desc')->take(10)->get();
+        $title = 'Buku Terbaru';
+        $desc = 'Temukan koleksi buku terbaru kami';
+    }
+
+    $stats = [
+        'books' => Buku::count(),
+        'customers' => User::where('role', 'user')->count(),
+        'categories' => Kategori::count(),
+    ];
+
+    return view('welcome', compact('newBooks', 'stats', 'title', 'desc'));
 })->name('welcome');
+
+Route::get('/about', function () {
+    return view('about');
+})->name('about');
+
+Route::post('/contact-messages', [ContactMessageController::class, 'store'])->name('contact.messages.store');
+
+Route::get('/search-suggestions', function (Request $request) {
+    $keyword = trim((string) $request->query('q', ''));
+
+    if ($keyword === '' || strlen($keyword) < 2) {
+        return response()->json([]);
+    }
+
+    $books = Buku::query()
+        ->where('stok', '>', 0)
+        ->where(function ($query) use ($keyword) {
+            $query->where('judul', 'like', '%' . $keyword . '%')
+                ->orWhere('penulis', 'like', '%' . $keyword . '%')
+                ->orWhere('penerbit', 'like', '%' . $keyword . '%');
+        })
+        ->orderByDesc('created_at')
+        ->limit(6)
+        ->get(['id', 'judul', 'penulis', 'harga', 'gambar'])
+        ->map(function ($book) {
+            return [
+                'id' => $book->id,
+                'judul' => $book->judul,
+                'penulis' => $book->penulis,
+                'harga' => number_format((int) $book->harga, 0, ',', '.'),
+                'url' => route('user.catalog.show', $book->id),
+                'gambar' => $book->gambar ? asset('storage/' . $book->gambar) : null,
+            ];
+        })
+        ->values();
+
+    return response()->json($books);
+})->name('search.suggestions');
 
 // Redirect /dashboard based on user role
 Route::get('/dashboard', function () {
@@ -47,6 +114,11 @@ Route::prefix('admin')->group(function () {
         
         // User Management
         Route::get('/users', [App\Http\Controllers\Admin\UserController::class, 'index'])->name('admin.users');
+
+        // Contact Messages
+        Route::get('/messages', [App\Http\Controllers\Admin\ContactMessageController::class, 'index'])->name('admin.messages.index');
+        Route::post('/messages/{message}/reply', [App\Http\Controllers\Admin\ContactMessageController::class, 'reply'])->name('admin.messages.reply');
+        Route::post('/messages/{message}/mark-read', [App\Http\Controllers\Admin\ContactMessageController::class, 'markRead'])->name('admin.messages.markRead');
         
         // Order Management
         Route::get('/orders', [App\Http\Controllers\Admin\OrderController::class, 'index'])->name('orders.index');
@@ -59,12 +131,14 @@ Route::prefix('admin')->group(function () {
 });
 
 // User Routes
-Route::middleware(['auth', 'role:user'])->prefix('user')->group(function () {
-    Route::get('/dashboard', [App\Http\Controllers\User\UserDashboardController::class, 'index'])->name('user.dashboard');
-    
-    // Catalog
+Route::prefix('user')->group(function () {
+    // Public Catalog
     Route::get('/catalog', [App\Http\Controllers\User\CatalogController::class, 'index'])->name('user.catalog');
     Route::get('/catalog/{book}', [App\Http\Controllers\User\CatalogController::class, 'show'])->name('user.catalog.show');
+});
+
+Route::middleware(['auth', 'role:user'])->prefix('user')->group(function () {
+    Route::get('/dashboard', [App\Http\Controllers\User\UserDashboardController::class, 'index'])->name('user.dashboard');
     
     // Cart
     Route::get('/cart', [App\Http\Controllers\User\CartController::class, 'index'])->name('user.cart');

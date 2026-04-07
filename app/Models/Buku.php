@@ -5,6 +5,19 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string|null $isbn
+ * @property string $judul
+ * @property string $penulis
+ * @property string $penerbit
+ * @property int $tahun
+ * @property int $kategori_id
+ * @property int $harga
+ * @property int $stok
+ * @property string|null $deskripsi
+ * @property string|null $gambar
+ */
 class Buku extends Model
 {
     use HasFactory;

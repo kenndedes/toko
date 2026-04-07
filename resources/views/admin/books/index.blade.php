@@ -3,30 +3,54 @@
 @section('title', 'Kelola Buku')
 
 @section('content')
-<!-- Header -->
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h2 class="mb-1 fw-bold" style="color: #111827;">Kelola Buku</h2>
-                <p class="mb-0" style="color: #6B7280;">Daftar semua buku dalam sistem</p>
-            </div>
-            <a href="{{ route('books.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-2"></i>Tambah Buku
+<div class="container-fluid">
+    <div class="row border-0 mb-4 g-3 p-4 align-items-center justify-content-between" style="border-radius: 22px; background: linear-gradient(135deg, rgba(248,245,255,0.95), rgba(255,255,255,0.98)); border: 1px solid rgba(233,213,255,0.9) !important; box-shadow: 0 16px 40px rgba(123,58,237,0.08);">
+        <div class="col-12 col-md-auto">
+            <h2 class="fw-bold mb-1" style="color: #111827; letter-spacing: -0.02em;">Kelola Buku</h2>
+            <p class="mb-0" style="color: #6B7280;">Manajemen data katalog buku</p>
+        </div>
+        <div class="col-12 col-md-auto text-md-end">
+            <a href="{{ route('books.create') }}" class="btn shadow-sm fw-semibold" style="background: linear-gradient(135deg, #7B3AED, #6D28D9); color: white; border: none; border-radius: 12px; padding: 10px 20px;">
+                <i class="bi bi-plus-circle me-1"></i> Tambah Buku
             </a>
         </div>
     </div>
-</div>
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show" role="alert">
-    <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
+    @if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 12px; border-left: 4px solid #10B981;">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    @endif
 
-<!-- Books Table -->
-<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <!-- Search & Filter Form -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+        <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <h5 class="mb-0 text-dark fw-bold" style="white-space: nowrap;"><i class="bi bi-book me-2" style="color: #7B3AED;"></i>Daftar Katalog Buku</h5>
+            
+            <form action="{{ route('books.index') }}" method="GET" class="d-flex flex-column flex-md-row gap-2 w-100 justify-content-md-end">
+                <select name="kategori_id" class="form-select shadow-none" style="max-width: 220px; border-radius: 12px; border-color: #E9D5FF;" onchange="this.form.submit()">
+                    <option value="">Semua Kategori</option>
+                    @foreach($categories ?? [] as $category)
+                        <option value="{{ optional($category)->id }}" {{ request('kategori_id') == optional($category)->id ? 'selected' : '' }}>{{ optional($category)->nama }}</option>
+                    @endforeach
+                </select>
+                
+                <div class="input-group" style="max-width: 320px;">
+                    <span class="input-group-text bg-white border-end-0" style="border-radius: 12px 0 0 12px; border-color: #E9D5FF;"><i class="bi bi-search" style="color: #A78BFA;"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0 ps-0 shadow-none" placeholder="Cari judul, penulis, ISBN..." value="{{ request('search') }}" style="border-radius: 0 12px 12px 0; border-color: #E9D5FF;">
+                </div>
+                
+                @if(request('search') || request('kategori_id'))
+                    <a href="{{ route('books.index') }}" class="btn btn-outline-secondary" style="border-radius: 12px; white-space: nowrap;">Reset</a>
+                @endif
+                <button type="submit" class="btn fw-semibold shadow-sm d-none d-md-block" style="background: #F3E8FF; color: #7B3AED; border-radius: 12px; border: 1px solid #E9D5FF;">Cari</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Books Table -->
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
@@ -112,8 +136,8 @@
                     <tr>
                         <td colspan="7" class="text-center py-5">
                             <div class="text-center">
-                                <i class="bi bi-inbox fs-1" style="color: #E9D5FF;"></i>
-                                <p class="mt-3 mb-0" style="color: #6B7280;">Belum ada buku</p>
+                                <i class="bi bi-journal-x fs-1" style="color: #E9D5FF;"></i>
+                                <p class="mt-3 mb-0 fw-semibold" style="color: #6B7280;">Tidak ada buku ditemukan</p>
                             </div>
                         </td>
                     </tr>
@@ -124,13 +148,8 @@
     </div>
     
     @if($books->hasPages())
-    <div class="card-footer bg-white border-0 py-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <small style="color: #6B7280;">
-                Menampilkan {{ $books->firstItem() }} - {{ $books->lastItem() }} dari {{ $books->total() }} buku
-            </small>
-            {{ $books->links() }}
-        </div>
+    <div class="card-footer bg-white border-top border-light py-3 px-4" style="border-radius: 0 0 12px 12px;">
+        {{ $books->links('pagination::bootstrap-5') }}
     </div>
     @endif
 </div>

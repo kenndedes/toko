@@ -4,9 +4,16 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="mb-4">
-        <h2 class="fw-bold mb-1" style="color: #111827;">Kelola Pesanan</h2>
-        <p class="mb-0 text-muted">Manajemen dan konfirmasi pesanan pelanggan</p>
+    <div class="row border-0 mb-4 g-3 p-4 align-items-center justify-content-between" style="border-radius: 22px; background: linear-gradient(135deg, rgba(248,245,255,0.95), rgba(255,255,255,0.98)); border: 1px solid rgba(233,213,255,0.9) !important; box-shadow: 0 16px 40px rgba(123,58,237,0.08);">
+        <div class="col-12 col-md-auto">
+            <h2 class="fw-bold mb-1" style="color: #111827; letter-spacing: -0.02em;">Kelola Pesanan</h2>
+            <p class="mb-0" style="color: #6B7280;">Manajemen data pemesanan pelanggan</p>
+        </div>
+        <div class="col-12 col-md-auto text-md-end">
+            <span class="badge" style="background: linear-gradient(135deg, #E9D5FF, #F8F5FF); color: #7B3AED; font-size: 0.85rem; padding: 8px 16px;">
+                <i class="bi bi-cart-check-fill me-1"></i> {{ $orders->total() }} Total Pesanan
+            </span>
+        </div>
     </div>
 
     @if(session('success'))
@@ -23,44 +30,65 @@
         </div>
     @endif
 
-    <!-- Filter Tabs -->
-    <ul class="nav nav-pills mb-4 gap-2" style="background: #F9FAFB; padding: 8px; border-radius: 12px; display: inline-flex;">
-        <li class="nav-item">
-            <a class="nav-link {{ request('status') == null ? 'active' : '' }}" 
-               href="{{ route('orders.index') }}"
-               style="border-radius: 8px; {{ request('status') == null ? 'background: #7B3AED; color: white;' : 'color: #6B7280;' }}">
+    <!-- Searching & Filter -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <!-- Filter Tabs -->
+        <ul class="nav nav-pills gap-2" style="background: #F9FAFB; padding: 8px; border-radius: 12px; display: inline-flex; border: 1px solid #E5E7EB; flex-wrap: wrap;">
+            <li class="nav-item">
+                <a class="nav-link {{ request('status') == null ? 'active shadow-sm fw-bold' : 'fw-semibold' }}" 
+                href="{{ route('orders.index', ['search' => request('search')]) }}"
+                style="border-radius: 8px; {{ request('status') == null ? 'background: linear-gradient(135deg, #7B3AED, #6D28D9); color: white;' : 'color: #6B7280;' }}">
                 <i class="bi bi-list-ul me-1"></i>Semua
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ request('status') == 'pending' ? 'active' : '' }}" 
-               href="{{ route('orders.index', ['status' => 'pending']) }}"
+               href="{{ route('orders.index', ['status' => 'pending', 'search' => request('search')]) }}"
                style="border-radius: 8px; {{ request('status') == 'pending' ? 'background: #7B3AED; color: white;' : 'color: #6B7280;' }}">
                 <i class="bi bi-clock-history me-1"></i>Pending
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ request('status') == 'confirmed' ? 'active' : '' }}" 
-               href="{{ route('orders.index', ['status' => 'confirmed']) }}"
+               href="{{ route('orders.index', ['status' => 'confirmed', 'search' => request('search')]) }}"
                style="border-radius: 8px; {{ request('status') == 'confirmed' ? 'background: #7B3AED; color: white;' : 'color: #6B7280;' }}">
                 <i class="bi bi-check-circle me-1"></i>Dikonfirmasi
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ request('status') == 'shipping' ? 'active' : '' }}" 
-               href="{{ route('orders.index', ['status' => 'shipping']) }}"
+               href="{{ route('orders.index', ['status' => 'shipping', 'search' => request('search')]) }}"
                style="border-radius: 8px; {{ request('status') == 'shipping' ? 'background: #7B3AED; color: white;' : 'color: #6B7280;' }}">
                 <i class="bi bi-truck me-1"></i>Dikirim
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ request('status') == 'completed' ? 'active' : '' }}" 
-               href="{{ route('orders.index', ['status' => 'completed']) }}"
+               href="{{ route('orders.index', ['status' => 'completed', 'search' => request('search')]) }}"
                style="border-radius: 8px; {{ request('status') == 'completed' ? 'background: #7B3AED; color: white;' : 'color: #6B7280;' }}">
                 <i class="bi bi-check-all me-1"></i>Selesai
             </a>
         </li>
-    </ul>
+        </ul>
+
+        <!-- Search Form -->
+        <form action="{{ route('orders.index') }}" method="GET" class="d-flex position-relative flex-grow-1" style="max-width: 400px;">
+            @if(request('status'))
+                <input type="hidden" name="status" value="{{ request('status') }}">
+            @endif
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0" style="border-radius: 12px 0 0 12px;">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" name="search" class="form-control border-start-0" placeholder="Cari ID pesanan atau Nama..." value="{{ request('search') }}" style="border-radius: 0 12px 12px 0; padding-left: 0;">
+            </div>
+            @if(request('search'))
+                <a href="{{ route('orders.index', ['status' => request('status')]) }}" class="btn position-absolute top-50 translate-middle-y end-0 me-2 p-0 text-muted" aria-label="Clear search">
+                    <i class="bi bi-x-circle-fill"></i>
+                </a>
+            @endif
+        </form>
+    </div>
 
     <div class="card border-0 shadow-sm" style="border-radius: 16px;">
         <div class="card-body p-0">
@@ -127,7 +155,7 @@
                                 </div>
                                 <div>
                                     @if($order->pembayaran)
-                                        @if($order->pembayaran->status === 'pending')
+                                        @if($order->pembayaran->status === 'pending' || ($order->pembayaran->metode_pembayaran === 'cod' && $order->status !== 'completed'))
                                             <span class="badge bg-warning" style="padding: 4px 10px; border-radius: 6px;">
                                                 <i class="bi bi-hourglass-split me-1"></i>Belum Bayar
                                             </span>
@@ -158,6 +186,9 @@
                                     </button>
                                     
                                     @if($order->status === 'pending')
+                                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#acceptOrderModal{{ $order->id }}" style="border-radius: 8px;">
+                                            <i class="bi bi-check-lg me-1"></i>Terima
+                                        </button>
                                         <button type="button" 
                                                 class="btn btn-sm btn-danger" 
                                                 data-bs-toggle="modal" 
@@ -177,7 +208,7 @@
                                         </button>
                                     @endif
                                     
-                                    @if($order->pembayaran && $order->pembayaran->status === 'pending')
+                                    @if($order->pembayaran && $order->pembayaran->status === 'pending' && $order->pembayaran->metode_pembayaran !== 'cod')
                                         <button type="button" 
                                                 class="btn btn-sm" 
                                                 data-bs-toggle="modal" 
@@ -190,18 +221,46 @@
                             </div>
                         </div>
                     </div>
+                @endforeach
 
-                    <!-- Modal Detail Order -->
-                    <div class="modal fade" id="orderModal{{ $order->id }}" tabindex="-1">
-                        <div class="modal-dialog modal-xl">
-                            <div class="modal-content" style="border-radius: 16px; border: none;">
-                                <div class="modal-header" style="background: linear-gradient(135deg, #7B3AED 0%, #A78BFA 100%); color: white; border-radius: 16px 16px 0 0;">
-                                    <h5 class="modal-title fw-bold">
-                                        <i class="bi bi-receipt me-2"></i>Detail Pesanan #{{ $order->id }}
-                                    </h5>
-                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body p-4">
+                <div class="p-4 border-top bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="text-muted small">
+                            Menampilkan {{ $orders->firstItem() }} - {{ $orders->lastItem() }} dari {{ $orders->total() }} pesanan
+                        </div>
+                        <div>
+                            {{ $orders->links('pagination::bootstrap-5') }}
+                        </div>
+                    </div>
+                </div>
+
+            @else
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-inbox" style="font-size: 5rem; color: #D1D5DB;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" style="color: #6B7280;">Belum Ada Pesanan</h5>
+                    <p class="text-muted mb-0">Pesanan dari pelanggan akan muncul di sini</p>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+<!-- Modal Definitions Outside Loop Card Container -->
+@if($orders->count() > 0)
+    @foreach($orders as $order)
+        <!-- Modal Detail Order -->
+        <div class="modal fade" id="orderModal{{ $order->id }}" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content" style="border-radius: 16px; border: none;">
+                    <div class="modal-header" style="background: linear-gradient(135deg, #7B3AED 0%, #A78BFA 100%); color: white; border-radius: 16px 16px 0 0;">
+                        <h5 class="modal-title fw-bold">
+                            <i class="bi bi-receipt me-2"></i>Detail Pesanan #{{ $order->id }}
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
                                                 <div class="row mb-4">
                                                     <div class="col-md-6">
                                                         <h6 class="fw-bold mb-3">Informasi Pelanggan</h6>
@@ -252,7 +311,7 @@
                                                             <div>
                                                                 <small class="text-muted">Status Pembayaran:</small>
                                                                 <p class="mb-0">
-                                                                    @if($order->pembayaran->status === 'pending')
+                                                                    @if($order->pembayaran->status === 'pending' || ($order->pembayaran->metode_pembayaran === 'cod' && $order->status !== 'completed'))
                                                                         <span class="badge bg-warning">Menunggu</span>
                                                                     @else
                                                                         <span class="badge bg-success">Lunas</span>
@@ -292,18 +351,6 @@
                                                         </tfoot>
                                                     </table>
                                                 </div>
-
-                                                @if($order->pembayaran && $order->pembayaran->bukti_transfer)
-                                                    <h6 class="fw-bold mb-3 mt-4">
-                                                        <i class="bi bi-image me-2"></i>Bukti Transfer
-                                                    </h6>
-                                                    <div class="text-center">
-                                                        <img src="{{ asset('storage/' . $order->pembayaran->bukti_transfer) }}" 
-                                                             alt="Bukti Transfer" 
-                                                             class="img-fluid rounded shadow" 
-                                                             style="max-height: 500px; border: 2px solid #E5E7EB;">
-                                                    </div>
-                                                @endif
                                             </div>
                                             <div class="modal-footer bg-light" style="border-radius: 0 0 16px 16px;">
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 8px;">
@@ -371,6 +418,41 @@
                                                     <div class="d-grid gap-2">
                                                         <button type="submit" class="btn btn-danger btn-lg" style="border-radius: 10px;">
                                                             <i class="bi bi-x-circle me-2"></i>Ya, Tolak Pembayaran
+                                                        </button>
+                                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius: 10px;">
+                                                            Batal
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modal Accept Order -->
+                                <div class="modal fade" id="acceptOrderModal{{ $order->id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content" style="border-radius: 16px; border: none;">
+                                            <div class="modal-header border-0 pb-0">
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body text-center px-5 pb-5">
+                                                <div class="mb-4">
+                                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                                         style="width: 80px; height: 80px; background: #D1FAE5;">
+                                                        <i class="bi bi-check-lg" style="font-size: 3rem; color: #10B981;"></i>
+                                                    </div>
+                                                </div>
+                                                <h5 class="fw-bold mb-2">Terima Pesanan?</h5>
+                                                <p class="text-muted mb-4">
+                                                    Pesanan #{{ $order->id }} dari <strong>{{ $order->user->name }}</strong> akan diterima.<br>
+                                                    Status pesanan akan berubah menjadi <strong>"Dikonfirmasi"</strong>.
+                                                </p>
+                                                <form action="{{ route('orders.accept', $order->id) }}" method="POST">
+                                                    @csrf
+                                                    <div class="d-grid gap-2">
+                                                        <button type="submit" class="btn btn-success btn-lg" style="border-radius: 10px;">
+                                                            <i class="bi bi-check-lg me-2"></i>Ya, Terima Pesanan
                                                         </button>
                                                         <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius: 10px;">
                                                             Batal
@@ -477,35 +559,16 @@
                                                             @endif
                                                         </div>
                                                     </div>
-                                                    <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal" style="border-radius: 10px;">
-                                                        Batal
-                                                    </button>
                                                 </form>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             @endforeach
-
-            <div class="p-4 border-top bg-light">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div class="text-muted small">
-                        Menampilkan {{ $orders->firstItem() }} - {{ $orders->lastItem() }} dari {{ $orders->total() }} pesanan
-                    </div>
-                    <div>
-                        {{ $orders->links() }}
+                        @endif
                     </div>
                 </div>
             </div>
-            @else
-                <div class="text-center py-5">
-                    <div class="mb-4">
-                        <i class="bi bi-inbox" style="font-size: 5rem; color: #D1D5DB;"></i>
-                    </div>
-                    <h5 class="fw-bold mb-2" style="color: #6B7280;">Belum Ada Pesanan</h5>
-                    <p class="text-muted mb-0">Pesanan dari pelanggan akan muncul di sini</p>
-                </div>
-            @endif
         </div>
     </div>
 </div>

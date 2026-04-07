@@ -4,8 +4,8 @@
 
 @section('content')
 <!-- Welcome Section -->
-<div class="mb-4">
-    <h1 class="fw-bold mb-2" style="color: #111827; font-size: 2rem;">
+<div class="mb-4 p-4 p-md-5" style="border-radius: 24px; background: linear-gradient(135deg, rgba(248,245,255,0.98), rgba(255,255,255,0.98)); border: 1px solid rgba(233,213,255,0.9); box-shadow: 0 16px 40px rgba(123,58,237,0.08);">
+    <h1 class="fw-bold mb-2" style="color: #111827; font-size: 2rem; letter-spacing: -0.02em;">
         Selamat Datang, {{ auth()->user()->name }}!
     </h1>
     <p class="mb-0" style="color: #6B7280;">Jelajahi koleksi buku terbaik dan kelola pesanan Anda</p>
@@ -216,7 +216,7 @@
 <div class="row g-3 mb-4">
     <!-- Total Orders -->
     <div class="col-md-4">
-        <div class="card border shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-color: #E9D5FF !important; border-radius: 12px;">
+        <div class="card border shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-color: #E9D5FF !important; border-radius: 20px;">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div class="rounded d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background-color: #7B3AED;">
@@ -232,7 +232,7 @@
 
     <!-- Pending Orders -->
     <div class="col-md-4">
-        <div class="card border shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-color: #E9D5FF !important; border-radius: 12px;">
+        <div class="card border shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-color: #E9D5FF !important; border-radius: 20px;">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div class="rounded d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background-color: #F59E0B;">
@@ -248,7 +248,7 @@
 
     <!-- Completed Orders -->
     <div class="col-md-4">
-        <div class="card border shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-color: #E9D5FF !important; border-radius: 12px;">
+        <div class="card border shadow-sm h-100" style="background: linear-gradient(to bottom right, #F8F5FF, white); border-color: #E9D5FF !important; border-radius: 20px;">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div class="rounded d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background-color: #10B981;">

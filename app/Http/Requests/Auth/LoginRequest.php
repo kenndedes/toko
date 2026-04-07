@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use App\Services\RecaptchaV2;
 
 class LoginRequest extends FormRequest
 {
@@ -26,10 +27,20 @@ class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ];
+
+        if (RecaptchaV2::enabled()) {
+            $rules['g-recaptcha-response'] = ['required', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! RecaptchaV2::validate(is_string($value) ? $value : null, $this->ip())) {
+                    $fail('Verifikasi CAPTCHA tidak valid.');
+                }
+            }];
+        }
+
+        return $rules;
     }
 
     /**

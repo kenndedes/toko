@@ -42,49 +42,217 @@
         .main-content {
             margin-left: 260px;
             padding: 24px;
-            background-color: #ffffff;
+            background:
+                radial-gradient(circle at top right, rgba(123,58,237,0.05), transparent 25%),
+                linear-gradient(180deg, #ffffff 0%, #fbf8ff 100%);
             min-height: 100vh;
         }
 
         .navbar-custom {
-            background-color: #F8F5FF;
+            background: #ffffff;
             box-shadow: 0 1px 3px rgba(123,58,237,0.08);
-            border-bottom: 1px solid var(--beige);
+            border-bottom: 1px solid #E9D5FF;
+        }
+
+        .nav-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .nav-brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #7B3AED 0%, #A78BFA 100%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(123,58,237,0.18);
+            flex-shrink: 0;
+        }
+
+        .nav-brand-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            background: linear-gradient(90deg, #7B3AED, #A855F7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-brand-subtitle {
+            display: block;
+            margin-top: 0.15rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #6B7280;
+            text-transform: uppercase;
+        }
+
+        .top-nav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1rem;
+            border-radius: 999px;
+            border: 1px solid #E9D5FF;
+            background: linear-gradient(135deg, #F8F5FF, #ffffff);
+            color: #7B3AED;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 10px 20px rgba(123,58,237,0.08);
+        }
+
+        .top-nav-ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.55rem 1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(123,58,237,0.18);
+            background: rgba(255,255,255,0.72);
+            color: #7B3AED;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .top-nav-ghost:hover {
+            background: rgba(123,58,237,0.08);
+            border-color: rgba(123,58,237,0.32);
+            color: #6D28D9;
         }
 
         .card {
-            border: 1px solid #D7BC9C;
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(60,42,33,0.06);
-            transition: all 0.3s ease;
-            background-color: white;
+            border: 1px solid rgba(233,213,255,0.9);
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(123,58,237,0.06);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(251,248,255,0.98));
         }
 
         .card:hover {
-            box-shadow: 0 2px 8px rgba(60,42,33,0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 18px 40px rgba(123,58,237,0.10);
+            border-color: rgba(192,132,252,0.6);
         }
 
         .card-header {
-            background-color: var(--beige);
+            background: linear-gradient(135deg, rgba(248,245,255,0.98), rgba(233,213,255,0.75));
             color: var(--text-primary);
-            border-radius: 12px 12px 0 0 !important;
+            border-radius: 20px 20px 0 0 !important;
             font-weight: 600;
-            border-bottom: 2px solid var(--beige);
+            border-bottom: 1px solid rgba(233,213,255,0.9);
         }
 
         .btn-primary {
-            background-color: var(--dark-brown);
-            border-color: var(--dark-brown);
+            background: linear-gradient(135deg, var(--dark-brown), var(--coffee));
+            border-color: transparent;
+            box-shadow: 0 10px 24px rgba(123,58,237,0.18);
+            border-radius: 12px;
+            font-weight: 600;
         }
 
         .btn-primary:hover {
-            background-color: var(--coffee);
-            border-color: var(--coffee);
+            background: linear-gradient(135deg, var(--coffee), #5B21B6);
+            border-color: transparent;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-primary {
+            color: var(--dark-brown);
+            border-color: rgba(123,58,237,0.25);
+            border-radius: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.65);
+        }
+
+        .btn-outline-primary:hover {
+            background: rgba(123,58,237,0.08);
+            color: var(--dark-brown);
+            border-color: rgba(123,58,237,0.4);
+        }
+
+        .btn-light {
+            border-radius: 12px;
+            font-weight: 600;
+            border-color: rgba(233,213,255,0.8);
+        }
+
+        .btn-sm {
+            border-radius: 10px;
+        }
+
+        .form-control,
+        .form-select,
+        .input-group-text {
+            border-radius: 12px;
+            border-color: #E9D5FF;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #C084FC;
+            box-shadow: 0 0 0 0.2rem rgba(192,132,252,0.18);
+        }
+
+        .table {
+            --bs-table-striped-bg: rgba(248,245,255,0.65);
         }
 
         .table th {
-            background-color: var(--beige);
+            background: linear-gradient(135deg, rgba(233,213,255,0.8), rgba(248,245,255,0.9));
             color: var(--dark-brown);
+            font-weight: 700;
+            border-bottom: 1px solid rgba(233,213,255,0.9);
+        }
+
+        .table > :not(caption) > * > * {
+            padding: 0.9rem 1rem;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(248,245,255,0.75);
+        }
+
+        .alert {
+            border-radius: 16px;
+            border: 1px solid rgba(233,213,255,0.9);
+            box-shadow: 0 12px 30px rgba(123,58,237,0.06);
+        }
+
+        .badge {
+            border-radius: 999px;
+            padding: 0.45rem 0.75rem;
+            font-weight: 700;
+        }
+
+        .nav-pills .nav-link {
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, var(--dark-brown), var(--coffee));
+            box-shadow: 0 10px 18px rgba(123,58,237,0.18);
+        }
+
+        .modal-content {
+            border: 1px solid rgba(233,213,255,0.85);
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(123,58,237,0.14);
+        }
+
+        .list-group-item {
+            background-color: transparent;
         }
 
         .badge-pending {
@@ -122,25 +290,30 @@
 <body>
     <!-- Admin Top Navbar -->
     <nav class="navbar-custom fixed-top">
-        <div class="container d-flex flex-wrap align-items-center justify-content-between" style="height: 64px;">
+        <div class="container-fluid px-4 px-lg-5 d-flex flex-wrap align-items-center justify-content-between" style="height: 64px; max-width: 1440px;">
             <!-- Left: brand and toggle -->
             <div class="d-flex align-items-center gap-3">
-                
+                <button type="button" class="btn btn-link p-0 d-md-none text-decoration-none" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <i class="bi bi-list fs-3" style="color:#7B3AED;"></i>
+                </button>
             </div>
 
             <!-- Right: profile actions -->
-            <div class="d-flex align-items-center gap-3">
-                <div class="d-none d-md-flex align-items-center">
+            <div class="d-flex align-items-center gap-2 gap-md-3">
+                <div class="d-none d-md-flex align-items-center me-2">
                     <div class="me-2 text-end">
                         <div class="small fw-semibold" style="color: var(--text-primary);">{{ auth()->user()?->name ?? 'Admin' }}</div>
                         <div class="small" style="color: var(--brand-purple);">Admin</div>
                     </div>
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:linear-gradient(135deg,#7B3AED,#A78BFA);color:white;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:38px;height:38px;background:linear-gradient(135deg,#7B3AED,#A78BFA);color:white;box-shadow:0 10px 20px rgba(123,58,237,0.18);">
                         {{ strtoupper(substr(auth()->user()?->name ?? 'A', 0, 1)) }}
                     </div>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">@csrf
-                    <button type="submit" class="btn btn-sm btn-primary">Logout</button>
+                    <button type="submit" class="top-nav-ghost">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </button>
                 </form>
             </div>
         </div>
@@ -150,22 +323,6 @@
 
     <!-- Main Content -->
     <div class="main-content">
-
-        <!-- Flash Messages -->
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="bi bi-check-circle"></i> {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="bi bi-exclamation-circle"></i> {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
         <!-- Content -->
         @yield('content')
     </div>
@@ -189,6 +346,10 @@
                 <i class="bi bi-people fs-4"></i>
                 <div class="small">Pengguna</div>
             </a>
+            <a href="{{ route('admin.messages.index') }}" class="bottom-nav-item {{ request()->routeIs('admin.messages.*') ? 'active' : '' }} text-center text-decoration-none">
+                <i class="bi bi-chat-dots fs-4"></i>
+                <div class="small">Pesan</div>
+            </a>
             <a href="{{ route('orders.index') }}" class="bottom-nav-item {{ request()->routeIs('orders.index') ? 'active' : '' }} text-center text-decoration-none">
                 <i class="bi bi-cart-check fs-4"></i>
                 <div class="small">Pesanan</div>
@@ -205,6 +366,7 @@
             if (s) s.classList.toggle('open');
         }
     </script>
+    @include('partials.sweetalert')
     @stack('scripts')
 </body>
 </html>

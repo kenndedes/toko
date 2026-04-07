@@ -16,10 +16,33 @@
             <div class="col-lg-8">
                 <div class="card shadow-sm">
                     <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+                            <div class="form-check m-0">
+                                <input class="form-check-input" type="checkbox" id="selectAllItems" checked>
+                                <label class="form-check-label fw-semibold" for="selectAllItems">
+                                    Pilih Semua Barang
+                                </label>
+                            </div>
+                            <small class="text-muted" id="selectedItemInfo">Semua item dipilih</small>
+                        </div>
+
                         @foreach($cartItems as $item)
-                            <div class="row g-3 align-items-center border-bottom pb-3 mb-3">
+                            <div class="row g-3 align-items-center border-bottom pb-3 mb-3 cart-item-row" data-item-id="{{ $item->id }}">
+                                <!-- Checkbox -->
+                                <div class="col-md-1 col-2">
+                                    <div class="form-check m-0 d-flex justify-content-center">
+                                        <input 
+                                            class="form-check-input cart-item-checkbox" 
+                                            type="checkbox" 
+                                            value="{{ $item->id }}" 
+                                            id="select-item-{{ $item->id }}"
+                                            checked
+                                        >
+                                    </div>
+                                </div>
+
                                 <!-- Book Image -->
-                                <div class="col-md-2">
+                                <div class="col-md-2 col-4">
                                     @if($item->buku->gambar)
                                         <img src="{{ asset('storage/' . $item->buku->gambar) }}" 
                                              alt="{{ $item->buku->judul }}"
@@ -32,7 +55,7 @@
                                 </div>
 
                                 <!-- Book Info -->
-                                <div class="col-md-4">
+                                <div class="col-md-3 col-6">
                                     <a href="{{ route('user.catalog.show', $item->buku->id) }}" class="text-decoration-none text-dark">
                                         <h5 class="fw-bold mb-2">{{ $item->buku->judul }}</h5>
                                     </a>
@@ -44,7 +67,7 @@
                                 </div>
 
                                 <!-- Quantity Controls -->
-                                <div class="col-md-4">
+                                <div class="col-md-4 col-8">
                                     <label class="form-label small text-muted mb-2">Jumlah</label>
                                     <div class="d-flex align-items-center gap-2 mb-2">
                                         <button type="button" 
@@ -58,6 +81,7 @@
                                                value="{{ $item->jumlah }}" 
                                                min="1" 
                                                max="{{ $item->buku->stok }}"
+                                                 data-price="{{ $item->buku->harga }}"
                                                class="form-control text-center fw-bold"
                                                style="width: 70px; border-radius: 8px;"
                                                onchange="updateQuantityDirect({{ $item->id }}, {{ $item->buku->stok }})"
@@ -81,7 +105,7 @@
                                 </div>
 
                                 <!-- Actions -->
-                                <div class="col-md-2 text-end">
+                                <div class="col-md-2 col-4 text-end">
                                     <form action="{{ route('user.cart.remove', $item->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
@@ -113,7 +137,7 @@
                         <h5 class="fw-bold mb-4">Ringkasan Pesanan</h5>
                         
                         <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Total Item</span>
+                            <span class="text-muted">Total Item Terpilih</span>
                             <span class="fw-semibold" id="totalItems">{{ $cartItems->sum('jumlah') }} item</span>
                         </div>
 
@@ -129,9 +153,12 @@
                             </span>
                         </div>
 
-                        <a href="{{ route('user.checkout') }}" class="btn btn-primary btn-lg w-100 shadow-sm" style="border-radius: 12px;">
-                            <i class="bi bi-credit-card me-2"></i>Lanjut ke Pembayaran
-                        </a>
+                        <form action="{{ route('user.checkout') }}" method="GET" id="checkoutSelectedForm">
+                            <div id="selectedItemsContainer"></div>
+                            <button type="submit" id="checkoutSelectedBtn" class="btn btn-primary btn-lg w-100 shadow-sm" style="border-radius: 12px;">
+                                <i class="bi bi-credit-card me-2"></i>Lanjut ke Pembayaran
+                            </button>
+                        </form>
                         
                         <div class="alert alert-info mt-3 mb-0" style="border-radius: 12px; font-size: 0.875rem;">
                             <i class="bi bi-info-circle me-2"></i>
@@ -154,6 +181,71 @@
 </div>
 
 <script>
+        function formatRupiah(number) {
+            return 'Rp ' + Number(number).toLocaleString('id-ID');
+        }
+
+        function getSelectedCheckboxes() {
+            return Array.from(document.querySelectorAll('.cart-item-checkbox:checked'));
+        }
+
+        function syncCheckoutHiddenInputs() {
+            const container = document.getElementById('selectedItemsContainer');
+            if (!container) return;
+
+            const selected = getSelectedCheckboxes();
+            container.innerHTML = selected.map((checkbox) => {
+                return `<input type="hidden" name="selected_cart[]" value="${checkbox.value}">`;
+            }).join('');
+        }
+
+        function recalculateSelectedSummary() {
+            const selected = getSelectedCheckboxes();
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            selected.forEach((checkbox) => {
+                const itemId = checkbox.value;
+                const quantityInput = document.getElementById(`quantity-${itemId}`);
+                if (!quantityInput) return;
+
+                const quantity = parseInt(quantityInput.value || '0', 10);
+                const price = parseInt(quantityInput.dataset.price || '0', 10);
+
+                totalItems += quantity;
+                totalPrice += price * quantity;
+            });
+
+            document.getElementById('totalItems').textContent = `${totalItems} item`;
+            document.getElementById('cartSubtotal').textContent = formatRupiah(totalPrice);
+            document.getElementById('cartTotal').textContent = formatRupiah(totalPrice);
+
+            const selectedInfo = document.getElementById('selectedItemInfo');
+            if (selectedInfo) {
+                selectedInfo.textContent = selected.length > 0
+                    ? `${selected.length} produk dipilih`
+                    : 'Belum ada item dipilih';
+            }
+
+            const checkoutButton = document.getElementById('checkoutSelectedBtn');
+            if (checkoutButton) {
+                checkoutButton.disabled = selected.length === 0;
+                checkoutButton.classList.toggle('disabled', selected.length === 0);
+            }
+
+            syncCheckoutHiddenInputs();
+        }
+
+        function syncSelectAllState() {
+            const allCheckboxes = Array.from(document.querySelectorAll('.cart-item-checkbox'));
+            const selectAll = document.getElementById('selectAllItems');
+            if (!selectAll || allCheckboxes.length === 0) return;
+
+            const checkedCount = allCheckboxes.filter(cb => cb.checked).length;
+            selectAll.checked = checkedCount === allCheckboxes.length;
+            selectAll.indeterminate = checkedCount > 0 && checkedCount < allCheckboxes.length;
+        }
+
     // CSRF Token
     const csrfToken = '{{ csrf_token() }}';
     
@@ -217,11 +309,7 @@
                 subtotalElement.innerHTML = data.subtotal_formatted;
                 
                 // Update cart totals
-                document.getElementById('cartSubtotal').textContent = data.total_formatted;
-                document.getElementById('cartTotal').textContent = data.total_formatted;
-                
-                // Update total items count
-                updateTotalItems();
+                recalculateSelectedSummary();
                 
                 // Show success animation
                 subtotalElement.style.transform = 'scale(1.1)';
@@ -240,11 +328,7 @@
     
     // Calculate and update total items
     function updateTotalItems() {
-        let totalItems = 0;
-        document.querySelectorAll('[id^="quantity-"]').forEach(input => {
-            totalItems += parseInt(input.value);
-        });
-        document.getElementById('totalItems').textContent = `${totalItems} item`;
+        recalculateSelectedSummary();
     }
     
     // Add smooth transition
@@ -252,6 +336,29 @@
         document.querySelectorAll('[id^="subtotal-"]').forEach(el => {
             el.style.transition = 'transform 0.2s ease';
         });
+
+        const selectAll = document.getElementById('selectAllItems');
+        const itemCheckboxes = document.querySelectorAll('.cart-item-checkbox');
+
+        if (selectAll) {
+            selectAll.addEventListener('change', function() {
+                itemCheckboxes.forEach((checkbox) => {
+                    checkbox.checked = this.checked;
+                });
+                recalculateSelectedSummary();
+                syncSelectAllState();
+            });
+        }
+
+        itemCheckboxes.forEach((checkbox) => {
+            checkbox.addEventListener('change', function() {
+                recalculateSelectedSummary();
+                syncSelectAllState();
+            });
+        });
+
+        recalculateSelectedSummary();
+        syncSelectAllState();
     });
 </script>
 

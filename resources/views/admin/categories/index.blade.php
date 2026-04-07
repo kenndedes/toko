@@ -4,14 +4,16 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1" style="color: var(--text-primary);">Kelola Kategori</h2>
-            <p class="mb-0" style="color: var(--text-secondary);">Manajemen kategori buku</p>
+    <div class="row border-0 mb-4 g-3 p-4 align-items-center justify-content-between" style="border-radius: 22px; background: linear-gradient(135deg, rgba(248,245,255,0.95), rgba(255,255,255,0.98)); border: 1px solid rgba(233,213,255,0.9) !important; box-shadow: 0 16px 40px rgba(123,58,237,0.08);">
+        <div class="col-12 col-md-auto">
+            <h2 class="fw-bold mb-1" style="color: #111827; letter-spacing: -0.02em;">Kelola Kategori</h2>
+            <p class="mb-0" style="color: #6B7280;">Manajemen data kategori buku</p>
         </div>
-        <a href="{{ route('categories.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-2"></i>Tambah Kategori
-        </a>
+        <div class="col-12 col-md-auto text-md-end">
+            <a href="{{ route('categories.create') }}" class="btn shadow-sm" style="background: linear-gradient(135deg, #7B3AED, #6D28D9); color: white; border: none; border-radius: 12px; padding: 10px 20px;">
+                <i class="bi bi-plus-circle me-1"></i> Tambah Kategori
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -22,8 +24,14 @@
     @endif
 
     <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Daftar Kategori</h5>
+        <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-tags me-2" style="color: #7B3AED;"></i>Daftar Kategori</h5>
+            <form action="{{ route('categories.index') }}" method="GET" class="d-flex w-100" style="max-width: 320px;">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0" style="border-radius: 12px 0 0 12px; border-color: #E9D5FF;"><i class="bi bi-search" style="color: #A78BFA;"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0 ps-0 shadow-none" placeholder="Cari nama kategori..." value="{{ request('search') }}" style="border-radius: 0 12px 12px 0; border-color: #E9D5FF;">
+                </div>
+            </form>
         </div>
         <div class="card-body">
             @if($categories->count() > 0)
